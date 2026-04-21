@@ -27,12 +27,9 @@ export default function LogSheet({ log, trip }) {
     if (!log.entries?.length)
       return { pathD: "", shading: [], totals: [], driveOnDuty: 0 };
 
-    // day-start in UTC of the first entry's calendar-day (UTC)
-    const first = new Date(log.entries[0].start_time);
-    const dayStart = new Date(
-      Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), first.getUTCDate())
-    );
-    const dayStartMs = dayStart.getTime();
+    // anchor to the log's actual date (UTC midnight) — not the first entry
+    const [yy, mm, dd] = log.date.split("-").map(Number);
+    const dayStartMs = Date.UTC(yy, mm - 1, dd);
 
     const xFor = (iso) => {
       const hours = (new Date(iso).getTime() - dayStartMs) / 3600000;
